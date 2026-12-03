@@ -2517,8 +2517,8 @@ CREATE TABLE `mdl_cache_flags` (
 LOCK TABLES `mdl_cache_flags` WRITE;
 /*!40000 ALTER TABLE `mdl_cache_flags` DISABLE KEYS */;
 INSERT INTO `mdl_cache_flags` VALUES
-(1,'userpreferenceschanged','2',1796221411,'1',1796250211),
-(3,'userpreferenceschanged','3',1796221536,'1',1796250336);
+(1,'userpreferenceschanged','2',1796282309,'1',1796311109),
+(3,'userpreferenceschanged','3',1796282537,'1',1796311337);
 /*!40000 ALTER TABLE `mdl_cache_flags` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -4213,7 +4213,7 @@ INSERT INTO `mdl_config` VALUES
 (36,'usetags','1'),
 (37,'enablenotes','1'),
 (38,'enableportfolios','0'),
-(39,'enablewebservices','0'),
+(39,'enablewebservices','1'),
 (40,'enablestats','0'),
 (41,'enablerssfeeds','0'),
 (42,'enableblogs','1'),
@@ -4784,7 +4784,7 @@ CREATE TABLE `mdl_config_log` (
   PRIMARY KEY (`id`),
   KEY `mdl_conflog_tim_ix` (`timemodified`),
   KEY `mdl_conflog_use_ix` (`userid`)
-) ENGINE=InnoDB AUTO_INCREMENT=1923 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPRESSED COMMENT='Changes done in server configuration through admin UI';
+) ENGINE=InnoDB AUTO_INCREMENT=1924 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPRESSED COMMENT='Changes done in server configuration through admin UI';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -6715,7 +6715,8 @@ INSERT INTO `mdl_config_log` VALUES
 (1919,2,1796131148,'mod_miquiz','instanceurl','http://host.docker.internal:8000','https://app.mi-quiz.de'),
 (1920,2,1796131148,'mod_miquiz','apikey','123','No Key Defined'),
 (1921,2,1796131148,'mod_miquiz','instancename','SKILL-Quiz','MI-Quiz'),
-(1922,2,1796131157,'mod_miquiz','instanceurl','http://host.docker.internal:8080','http://host.docker.internal:8000');
+(1922,2,1796131157,'mod_miquiz','instanceurl','http://host.docker.internal:8080','http://host.docker.internal:8000'),
+(1923,2,1796282515,NULL,'enablewebservices','1','0');
 /*!40000 ALTER TABLE `mdl_config_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -11258,7 +11259,7 @@ CREATE TABLE `mdl_external_services` (
 LOCK TABLES `mdl_external_services` WRITE;
 /*!40000 ALTER TABLE `mdl_external_services` DISABLE KEYS */;
 INSERT INTO `mdl_external_services` VALUES
-(1,'Moodle mobile web service',0,NULL,0,'moodle',1769607898,1769608180,'moodle_mobile_app',1,1);
+(1,'Moodle mobile web service',1,'',0,'moodle',1769607898,1796282556,'moodle_mobile_app',0,0);
 /*!40000 ALTER TABLE `mdl_external_services` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -11777,7 +11778,7 @@ CREATE TABLE `mdl_external_tokens` (
   KEY `mdl_extetoke_ext_ix` (`externalserviceid`),
   KEY `mdl_extetoke_con_ix` (`contextid`),
   KEY `mdl_extetoke_cre_ix` (`creatorid`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPRESSED COMMENT='Security tokens for accessing of external services';
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPRESSED COMMENT='Security tokens for accessing of external services';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -11786,6 +11787,8 @@ CREATE TABLE `mdl_external_tokens` (
 
 LOCK TABLES `mdl_external_tokens` WRITE;
 /*!40000 ALTER TABLE `mdl_external_tokens` DISABLE KEYS */;
+INSERT INTO `mdl_external_tokens` VALUES
+(1,'746046e187017c5440a54561e495c7f2','jZYlRArbHeLRlVg53sLWJTQpXEPZdHfARO9MHfLACKySFK98aH63WlciAnR5EL9Q',0,3,1,NULL,1,3,NULL,1803540121,1796282521,1796282521,'Webservice-TJ1IR');
 /*!40000 ALTER TABLE `mdl_external_tokens` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -14820,7 +14823,7 @@ CREATE TABLE `mdl_logstore_standard_log` (
   KEY `mdl_logsstanlog_cou_ix` (`courseid`),
   KEY `mdl_logsstanlog_rea_ix` (`realuserid`),
   KEY `mdl_logsstanlog_rel_ix` (`relateduserid`)
-) ENGINE=InnoDB AUTO_INCREMENT=1718 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPRESSED COMMENT='Standard log table';
+) ENGINE=InnoDB AUTO_INCREMENT=1730 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPRESSED COMMENT='Standard log table';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -16452,7 +16455,19 @@ INSERT INTO `mdl_logstore_standard_log` VALUES
 (1714,'\\core\\event\\user_loggedout','core','loggedout','user','user',2,'r',0,1,10,0,2,0,NULL,0,'{\"sessionid\":\"5597843fb9e14fb348d7fb7231ca592b\"}',1796221527,'web','172.19.0.1',NULL),
 (1715,'\\core\\event\\course_viewed','core','viewed','course',NULL,NULL,'r',2,2,50,1,0,1,NULL,0,'null',1796221527,'web','172.19.0.1',NULL),
 (1716,'\\core\\event\\user_loggedin','core','loggedin','user','user',3,'r',0,1,10,0,3,0,NULL,0,'{\"username\":\"alice\",\"extrauserinfo\":[]}',1796221536,'web','172.19.0.1',NULL),
-(1717,'\\core\\event\\course_viewed','core','viewed','course',NULL,NULL,'r',2,15,50,3,3,3,NULL,0,'null',1796221536,'web','172.19.0.1',NULL);
+(1717,'\\core\\event\\course_viewed','core','viewed','course',NULL,NULL,'r',2,15,50,3,3,3,NULL,0,'null',1796221536,'web','172.19.0.1',NULL),
+(1718,'\\core\\event\\user_loggedin','core','loggedin','user','user',2,'r',0,1,10,0,2,0,NULL,0,'{\"username\":\"admin\",\"extrauserinfo\":[]}',1796282309,'web','172.19.0.1',NULL),
+(1719,'\\core\\event\\dashboard_viewed','core','viewed','dashboard',NULL,NULL,'r',0,5,30,2,2,0,2,0,'null',1796282317,'web','172.19.0.1',NULL),
+(1720,'\\core\\event\\mycourses_viewed','core','viewed','mycourses',NULL,NULL,'r',0,1,10,0,2,0,NULL,0,'null',1796282320,'web','172.19.0.1',NULL),
+(1721,'\\core\\event\\mycourses_viewed','core','viewed','mycourses',NULL,NULL,'r',0,1,10,0,2,0,NULL,0,'null',1796282321,'web','172.19.0.1',NULL),
+(1722,'\\core\\event\\course_viewed','core','viewed','course',NULL,NULL,'r',2,14,50,2,2,2,NULL,0,'null',1796282323,'web','172.19.0.1',NULL),
+(1723,'\\core\\event\\course_viewed','core','viewed','course',NULL,NULL,'r',2,15,50,3,2,3,NULL,0,'null',1796282326,'web','172.19.0.1',NULL),
+(1724,'\\core\\event\\webservice_service_updated','core','updated','webservice_service','external_services',1,'u',0,1,10,0,2,0,NULL,0,'null',1796282485,'web','172.19.0.1',NULL),
+(1725,'\\core\\event\\config_log_created','core','created','config_log','config_log',1923,'c',0,1,10,0,2,0,NULL,0,'{\"name\":\"enablewebservices\",\"oldvalue\":\"0\",\"value\":\"1\",\"plugin\":null}',1796282515,'web','172.19.0.1',NULL),
+(1726,'\\core\\event\\webservice_token_created','core','created','webservice_token','external_tokens',1,'c',0,1,10,0,3,0,3,0,'{\"auto\":true}',1796282521,'web','172.19.0.1',NULL),
+(1727,'\\core\\event\\webservice_token_sent','core','sent','webservice_token','external_tokens',1,'r',0,1,10,0,3,0,NULL,0,'null',1796282521,'web','172.19.0.1',NULL),
+(1728,'\\core\\event\\webservice_service_updated','core','updated','webservice_service','external_services',1,'u',0,1,10,0,2,0,NULL,0,'null',1796282528,'web','172.19.0.1',NULL),
+(1729,'\\core\\event\\webservice_service_updated','core','updated','webservice_service','external_services',1,'u',0,1,10,0,2,0,NULL,0,'null',1796282556,'web','172.19.0.1',NULL);
 /*!40000 ALTER TABLE `mdl_logstore_standard_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -23520,7 +23535,7 @@ CREATE TABLE `mdl_sessions` (
   KEY `mdl_sess_tim_ix` (`timecreated`),
   KEY `mdl_sess_tim2_ix` (`timemodified`),
   KEY `mdl_sess_use_ix` (`userid`)
-) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPRESSED COMMENT='Database based session storage - now recommended';
+) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=COMPRESSED COMMENT='Database based session storage - now recommended';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -23530,7 +23545,8 @@ CREATE TABLE `mdl_sessions` (
 LOCK TABLES `mdl_sessions` WRITE;
 /*!40000 ALTER TABLE `mdl_sessions` DISABLE KEYS */;
 INSERT INTO `mdl_sessions` VALUES
-(18,0,'2a55ea7dcf75a1cf49d0a97242c6832b',3,NULL,1796221536,1796221537,'172.19.0.1','172.19.0.1');
+(18,0,'2a55ea7dcf75a1cf49d0a97242c6832b',3,NULL,1796221536,1796221537,'172.19.0.1','172.19.0.1'),
+(20,0,'205c2654cc9c2517fbf4dd2c74f648de',2,NULL,1796282309,1796282578,'172.19.0.1','172.19.0.1');
 /*!40000 ALTER TABLE `mdl_sessions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -29941,7 +29957,7 @@ LOCK TABLES `mdl_user` WRITE;
 /*!40000 ALTER TABLE `mdl_user` DISABLE KEYS */;
 INSERT INTO `mdl_user` VALUES
 (1,'manual',1,0,0,0,1,'guest','$2y$10$fho4U46/amPU0HG.97EP1OwCUCisVOYEw2XpDX48tyFpa2FkoOhVe','','Guest user',' ','root@localhost',0,'','','','','','','','en','gregorian','','99',0,0,0,0,'','',0,'This user is a special user that allows read-only access to some courses.',1,1,0,2,1,0,0,1769607892,0,NULL,NULL,NULL,NULL,NULL,NULL),
-(2,'manual',1,0,0,0,1,'admin','$6$rounds=10000$s//oWksOEzT/EOU3$LmqdJH7Y2RerT8Kwb0lVIkSTYZgyjLpVTxwo6C6hhCaiPYqM2gC0/CnB8XtrwpXb44ht9BG5uDYDUYpYjqGil1','','Admin','User','admin@example.com',0,'','','','','','','','de','gregorian','','99',1769607945,1796221395,1796218841,1796220347,'172.19.0.1','',0,'',1,1,0,1,1,0,0,1769608477,0,NULL,'','','','',NULL),
+(2,'manual',1,0,0,0,1,'admin','$6$rounds=10000$s//oWksOEzT/EOU3$LmqdJH7Y2RerT8Kwb0lVIkSTYZgyjLpVTxwo6C6hhCaiPYqM2gC0/CnB8XtrwpXb44ht9BG5uDYDUYpYjqGil1','','Admin','User','admin@example.com',0,'','','','','','','','de','gregorian','','99',1769607945,1796282542,1796220347,1796282309,'172.19.0.1','',0,'',1,1,0,1,1,0,0,1769608477,0,NULL,'','','','',NULL),
 (3,'manual',1,0,0,0,1,'alice','$6$rounds=10000$n12Ly/zcoCEFxebU$0agKtg/fFIf4wJNmvWnoh/LeMA1./AV5VXjo36va0KJhFVUu4po.XwRgGp8vimp1aPKgX8qPH5ceymqf3mnL6.','','Alice','Student','alice@example.com',0,'','','','','','','','en','gregorian','','99',1796131338,1796221536,1796131338,1796221536,'172.19.0.1','',0,'',1,1,0,2,1,0,1769608376,1769608376,0,'','','','','',''),
 (4,'manual',1,0,0,0,1,'bob','$2y$10$N6xKIiBBLO63AS3fw0p/.uEm2mDsjgu6R8bDhCKO6nlNGvpqM40EG','','Bob','Student','bob@example.com',0,'','','','','','','','en','gregorian','','99',0,0,0,0,'','',0,'',1,1,0,2,1,0,1769608402,1769608402,0,'','','','','',''),
 (5,'manual',1,0,0,0,1,'carol','$2y$10$1vBRbABE6kieL.Qzo17ysuJrrQjlOtvE5hbuaRGcDyUuHsdJgAtqC','','Carol','Student','carol@example.com',0,'','','','','','','','de','gregorian','','99',1769610153,1769610153,0,1769610153,'172.19.0.1','',0,'',1,1,0,2,1,0,1769608428,1769610176,0,'','','','','','');
@@ -30143,8 +30159,8 @@ CREATE TABLE `mdl_user_lastaccess` (
 LOCK TABLES `mdl_user_lastaccess` WRITE;
 /*!40000 ALTER TABLE `mdl_user_lastaccess` DISABLE KEYS */;
 INSERT INTO `mdl_user_lastaccess` VALUES
-(1,2,3,1796221403),
-(2,2,2,1796221395),
+(1,2,3,1796282326),
+(2,2,2,1796282323),
 (3,3,2,1796131338),
 (4,3,3,1796221536);
 /*!40000 ALTER TABLE `mdl_user_lastaccess` ENABLE KEYS */;
@@ -30998,4 +31014,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-02 14:26:13
+-- Dump completed on 2026-12-03  7:23:24
