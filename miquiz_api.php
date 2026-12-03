@@ -145,13 +145,18 @@ class miquiz
     public static function createOrUpdateMiQuizQuestion($question, $miQuizCategoryId)
     {
         $miQuizQuestionId = miquiz::getMiQuizQuestionId($question->id);
-        if (is_null($miQuizQuestionId) || !miquiz::miQuizQuestionExistsInMiQuiz($miQuizQuestionId)) {
+        $existingMiQuizQuestion = is_null($miQuizQuestionId) ? null : miquiz::getMiQuizQuestion($miQuizQuestionId);
+        if (is_null($existingMiQuizQuestion)) {
             $questionData = miquiz::getQuestionData($question, $miQuizCategoryId);
             $miQuizQuestion = miquiz::createMiQuizQuestion($questionData);
             $miQuizQuestionId = (int) $miQuizQuestion['id'];
         } else {
             $questionUpdateTimestamp = $question->timemodified;
-            if ($questionUpdateTimestamp > miquiz::getMiQuizQuestionRelationTimestamp($question->id)) {
+            // Tag changes (e.g. the answer time tag) do not touch the question's timemodified,
+            // so additionally compare the answer time with the one stored in MI-Quiz.
+            $remoteTimeToAnswer = $existingMiQuizQuestion['question']['timeToAnswer'] ?? null;
+            $timeToAnswerChanged = (int) $remoteTimeToAnswer !== get_question_answeringtime($question->id);
+            if ($timeToAnswerChanged || $questionUpdateTimestamp > miquiz::getMiQuizQuestionRelationTimestamp($question->id)) {
                 $questionData = miquiz::getQuestionData($question, $miQuizCategoryId);
                 // Attention: this will overwrite the question in miquiz. Maybe we should add check and if question is different, we create it as new
                 // Difficulty: images are included in moodle question and not in mi quiz question -> comparison complex. Maybe timestamps?
@@ -272,11 +277,6 @@ class miquiz
             ],
         ];
         miquiz::api_post('api/categories/' . $miQuizCategoryId . '/relationships/questions', $addRelationshipPayload);
-    }
-
-    private static function miQuizQuestionExistsInMiQuiz($miQuizQuestionId)
-    {
-        return !is_null(miquiz::getMiQuizQuestion($miQuizQuestionId));
     }
 
     private static function getMiQuizQuestion($miQuizQuestionId)
