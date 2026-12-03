@@ -8,7 +8,7 @@ structures like questions and courses to create quizzes in MI-Quiz.
 
 1. Download ZIP of master branch: https://github.com/PW-Solutions/miquiz-moodle/archive/master.zip (for Moodle v5+)
     - Use v4 for Moodle < v5
-    - Use v3 for Moodle < v5
+    - Use v3 for Moodle < v4
 2. Open Moodle Plugin installer: /admin/tool/installaddon/index.php
 3. Select downloaded ZIP files as ZIP package
 4. Select "Activity Module (mod)" as Plugin type
@@ -17,7 +17,7 @@ structures like questions and courses to create quizzes in MI-Quiz.
 
 Make sure to enable web services and the external service `moodle_mobile_app`,
 so that MI-Quiz can authenticate users with Moodle credentials. See:
-`/admin/webservice/service.php?id=1`, `/admin/search.php?query=enablewebservices`, and `/admin/settings.php?section=mobilesettings`.
+`/admin/webservice/service.php?id=1` and `/admin/search.php?query=enablewebservices`.
 
 ## Development
 
@@ -39,10 +39,10 @@ as Moodle tries to get the config value from the database before any tables are 
 - carol:Carol123. = User with 'mod/miquiz:overview' capability (via system role "MI-Quiz Manager")
 
 ### Reset DB
-`docker-compose down -v`
+`docker compose down -v`
 
 ### Recreate moodle image
-`docker-compose build --no-cache`
+`docker compose build --no-cache`
 
 ### Create new startup_db
 `docker exec -it moodle-db-1 mysqldump -u moodle -pmoodle moodle > startup_db.sql`
@@ -51,7 +51,7 @@ See https://stackoverflow.com/a/20086949/5816097 on why we cannot use `... > sta
 
 ### Cron
 There is no cron-job configured in the docker image (yet). To perform the Moodle cron job, execute
-`docker exec -it moodle_moodle_1 php admin/cli/cron.php`. This is necessary to sync users
+`docker exec -it moodle-moodle-1 php admin/cli/cron.php`. This is necessary to sync users
 of activities with miquiz.
 
 ### Connect with MI-Quiz development workspace
@@ -59,5 +59,3 @@ of activities with miquiz.
 Default host: http://host.docker.internal:8000 (Moodle plugin settings)
 
 If you use another port for MI-Quiz in your docker port, change it in the moodle plugin settings.
-*Important*: If you use Docker on Linux, you need to add the host ip in the `/etc/hosts` file yourself (see
-[open issue](https://github.com/docker/for-linux/issues/264)).
