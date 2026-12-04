@@ -22,6 +22,7 @@ $string['miquiz_index_title'] = $instance_name .' Kurs &Uuml;bersicht';
 $string['miquiz_index_reports'] = 'Anzahl Reports';
 $string['miquiz_index_download'] = 'Statistiken herunterladen';
 $string['miquiz_index_noquizselected'] = 'Bitte w&auml;hlen sie mindestens ein Quiz aus!';
+$string['miquiz_index_selectall'] = 'Alle ausw&auml;hlen';
 $string['miquiz_index_overview'] = 'Zur globalen &Uuml;bersicht';
 
 $string['miquiz_setting_info_title'] = 'Zus&auml;tzliche Info';

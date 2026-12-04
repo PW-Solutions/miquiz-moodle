@@ -141,8 +141,8 @@ if (!$show_overview) {
     echo $OUTPUT->heading(get_string('miquiz_index_title_overview', 'miquiz'));
 }
 
-$quiz_table_headings = [['name' => '<i class="icon fa fa-download fa-fw " aria-hidden="true" aria-label=""></i>'],
-                        ['name' => get_string('miquiz_view_coursename', 'miquiz')],
+// The first column (select checkboxes) is rendered by the template itself
+$quiz_table_headings = [['name' => get_string('miquiz_view_coursename', 'miquiz')],
                         ['name' => get_string('miquiz_view_name', 'miquiz')],
                         ['name' => get_string('miquiz_create_assesstimestart', 'miquiz')],
                         ['name' => get_string('miquiz_create_assesstimefinish', 'miquiz')],
@@ -182,20 +182,10 @@ echo $PAGE->get_renderer('mod_miquiz')->render_from_template(
     'quiz_table_headings' => $quiz_table_headings,
     'quiz_table_body' => $quiz_table_body,
     'i18n_miquiz_index_overview' => get_string('miquiz_index_overview', 'miquiz'),
-    'i18n_miquiz_index_download' => get_string('miquiz_index_download', 'miquiz'))
+    'i18n_miquiz_index_download' => get_string('miquiz_index_download', 'miquiz'),
+    'i18n_miquiz_index_selectall' => get_string('miquiz_index_selectall', 'miquiz'),
+    // Decode entities (e.g. &auml;), since the string is shown via alert(), not as HTML
+    'i18n_miquiz_index_noquizselected' => html_entity_decode(get_string('miquiz_index_noquizselected', 'miquiz'), ENT_QUOTES, 'UTF-8'),
+    'download_url' => $url->out(false))
 );
-$PAGE->requires->js_amd_inline('$y(document).ready(function() {$y("#datatable").DataTable();});');
-$downloadUrl = $url . ($show_overview ? '?' : '&');
-$downloadjs = 'generateAndFollowDownloadLink = function(){
-    var downloadids = Array();
-    $("input:checkbox[name=add2download]:checked").each(function(){
-        downloadids.push($(this).val());
-    });
-    if(downloadids.length == 0){
-        alert("'.get_string('miquiz_index_noquizselected', 'miquiz').'");
-        return;
-    }
-    window.location = "'. $downloadUrl .'download_categories="+downloadids;
-};';
-$PAGE->requires->js_amd_inline($downloadjs);
 echo $OUTPUT->footer();

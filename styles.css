@@ -66,3 +66,13 @@
   justify-content: center;
   text-align: center;
 }
+
+/* Let wide tables scroll horizontally instead of overflowing the page */
+.path-mod-miquiz .datatable-container {
+  overflow-x: auto;
+}
+
+/* Bootstrap's .table margin would sit between the table and the bottom border of simple-datatables */
+.path-mod-miquiz .datatable-container > .table {
+  margin-bottom: 0;
+}

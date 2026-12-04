@@ -22,6 +22,7 @@ $string['miquiz_index_table_status'] = 'Status';
 $string['miquiz_index_reports'] = 'Number of reports'; //Anzahl Reports
 $string['miquiz_index_download'] = 'Download statistics';
 $string['miquiz_index_noquizselected'] = 'Please select at least one quiz!';
+$string['miquiz_index_selectall'] = 'Select all';
 $string['miquiz_index_overview'] = 'Display all activities';
 
 $string['miquiz_setting_instanceurl_title'] = 'URL for quiz instance';
