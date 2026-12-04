@@ -175,14 +175,29 @@ foreach ($miquizzes as $row) {
     );
 }
 
+// Checkboxes to filter the table by status; the template's JavaScript applies them
+$status_filter_options = [];
+foreach (['not_started', 'training', 'productive', 'finished'] as $state) {
+    $status_filter_options[] = [
+        'state' => $state,
+        'label' => get_string('miquiz_status_' . $state, 'miquiz'),
+    ];
+}
+
 echo $PAGE->get_renderer('mod_miquiz')->render_from_template(
     'miquiz/index',
     array(
     'overview_button' => ($cansee_overview && !$show_overview),
     'quiz_table_headings' => $quiz_table_headings,
     'quiz_table_body' => $quiz_table_body,
+    'status_filter_options' => $status_filter_options,
+    'i18n_miquiz_index_filter_status' => get_string('miquiz_index_filter_status', 'miquiz'),
     'i18n_miquiz_index_overview' => get_string('miquiz_index_overview', 'miquiz'),
     'i18n_miquiz_index_download' => get_string('miquiz_index_download', 'miquiz'),
+    // Labels for the download button once quizzes are selected; the JavaScript inserts the count
+    // and shows them via textContent, so entities (e.g. &uuml;) are decoded here
+    'i18n_miquiz_index_download_one' => html_entity_decode(get_string('miquiz_index_download_one', 'miquiz'), ENT_QUOTES, 'UTF-8'),
+    'i18n_miquiz_index_download_many' => html_entity_decode(get_string('miquiz_index_download_many', 'miquiz', '{count}'), ENT_QUOTES, 'UTF-8'),
     'i18n_miquiz_index_selectall' => get_string('miquiz_index_selectall', 'miquiz'),
     // Decode entities (e.g. &auml;), since the string is shown via alert(), not as HTML
     'i18n_miquiz_index_noquizselected' => html_entity_decode(get_string('miquiz_index_noquizselected', 'miquiz'), ENT_QUOTES, 'UTF-8'),

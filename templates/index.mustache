@@ -8,6 +8,16 @@
 </div>
 {{/overview_button}}
 
+<fieldset id="miquiz-status-filter" class="mb-3">
+    <legend class="fs-6 fw-bold mb-1">{{{ i18n_miquiz_index_filter_status }}}</legend>
+    {{#status_filter_options}}
+    <div class="form-check form-check-inline">
+        <input class="form-check-input" type="checkbox" id="miquiz-status-{{state}}" value="{{state}}" data-label="{{label}}">
+        <label class="form-check-label" for="miquiz-status-{{state}}">{{label}}</label>
+    </div>
+    {{/status_filter_options}}
+</fieldset>
+
 <table id="datatable" class="table table-striped table-bordered table-sm" cellspacing="0" width="100%">
 <thead>
 <th class="th-sm" data-sortable="false"><input type="checkbox" id="miquiz-selectall" title="{{{ i18n_miquiz_index_selectall }}}" aria-label="{{{ i18n_miquiz_index_selectall }}}"></th>
@@ -33,8 +43,11 @@
 </tbody></table>
 <button type="button" class="btn btn-link px-0" id="miquiz-download"
         data-download-url="{{download_url}}"
-        data-noquizselected="{{i18n_miquiz_index_noquizselected}}">
-    <i class="icon fa fa-download fa-fw " aria-hidden="true" aria-label=""></i> {{{ i18n_miquiz_index_download }}}
+        data-noquizselected="{{i18n_miquiz_index_noquizselected}}"
+        data-label-one="{{i18n_miquiz_index_download_one}}"
+        data-label-many="{{i18n_miquiz_index_download_many}}">
+    <i class="icon fa fa-download fa-fw " aria-hidden="true" aria-label=""></i>
+    <span id="miquiz-download-label">{{{ i18n_miquiz_index_download }}}</span>
 </button>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/simple-datatables@10.3.0/dist/style.css">
@@ -43,39 +56,145 @@
 (function() {
     const table = document.getElementById('datatable');
     const downloadButton = document.getElementById('miquiz-download');
+    const downloadLabel = document.getElementById('miquiz-download-label');
+    const defaultDownloadLabel = downloadLabel.innerHTML;
+    const statusCheckboxes = Array.from(document.querySelectorAll('#miquiz-status-filter input[type="checkbox"]'));
     const checkboxSelector = 'input[name="add2download"]';
+    const statusColumn = 7;
+    const statusParam = 'status';
+    const defaultStates = ['not_started', 'training', 'productive'];
 
-    // Read all ids before simple-datatables takes over: afterwards only the rows
-    // of the current page are in the DOM.
-    const allIds = Array.from(table.querySelectorAll(checkboxSelector), (checkbox) => checkbox.value);
     // The selection is kept here, since simple-datatables re-renders rows on
     // paging, sorting and searching and the checkboxes lose their state.
     const selectedIds = new Set();
 
     const dataTable = new simpleDatatables.DataTable(table, {
-        columns: [{ select: 0, sortable: false, searchable: false }],
+        columns: [
+            { select: 0, sortable: false, searchable: false },
+            // "string" makes the cell data the plain status label, which the filter compares
+            { select: statusColumn, type: 'string' },
+        ],
     });
 
+    // Id of a table row: the value of the checkbox in its first cell
+    function rowId(row) {
+        const input = row.cells[0].data.find((node) => String(node.nodeName).toUpperCase() === 'INPUT');
+        return input ? input.attributes.value : undefined;
+    }
+
+    // Ids of the rows that pass the status filter and the search, on all pages.
+    // Uses internals of simple-datatables 10.3.0 (pinned above): pages holds the
+    // filtered rows, but is not updated when a search finds nothing.
+    function visibleIds() {
+        if (dataTable._searchQueries.length && !dataTable._searchData.length) {
+            return [];
+        }
+        return dataTable.pages.flat().map((entry) => rowId(entry.row));
+    }
+
+    // "Download statistics for x quizzes", or the plain label when nothing is selected
+    function updateDownloadLabel() {
+        if (selectedIds.size === 0) {
+            downloadLabel.innerHTML = defaultDownloadLabel;
+        } else if (selectedIds.size === 1) {
+            downloadLabel.textContent = downloadButton.dataset.labelOne;
+        } else {
+            downloadLabel.textContent = downloadButton.dataset.labelMany.replace('{count}', String(selectedIds.size));
+        }
+    }
+
     function syncCheckboxes() {
+        updateDownloadLabel();
         table.querySelectorAll(checkboxSelector).forEach((checkbox) => {
             checkbox.checked = selectedIds.has(checkbox.value);
         });
         const selectAll = document.getElementById('miquiz-selectall');
         if (selectAll) {
-            selectAll.checked = allIds.length > 0 && selectedIds.size === allIds.length;
-            selectAll.indeterminate = selectedIds.size > 0 && selectedIds.size < allIds.length;
+            const visible = visibleIds();
+            const numSelected = visible.filter((id) => selectedIds.has(id)).length;
+            selectAll.checked = visible.length > 0 && numSelected === visible.length;
+            selectAll.indeterminate = numSelected > 0 && numSelected < visible.length;
         }
     }
 
-    dataTable.on('datatable.update', syncCheckboxes);
+    // simple-datatables 10.3.0 ignores column filters when it counts the rows for
+    // the "Showing x to y of z entries" label, so it is rewritten here
+    function updateInfoLabel() {
+        if (!dataTable._label || !dataTable.totalPages) {
+            return;
+        }
+        const numRows = dataTable.pages.reduce((sum, page) => sum + page.length, 0);
+        const start = (dataTable._currentPage - 1) * dataTable.options.perPage;
+        dataTable._label.innerHTML = dataTable.options.labels.info
+            .replace('{start}', String(start + 1))
+            .replace('{end}', String(start + dataTable.pages[dataTable._currentPage - 1].length))
+            .replace('{page}', String(dataTable._currentPage))
+            .replace('{pages}', String(dataTable.totalPages))
+            .replace('{rows}', String(numRows));
+    }
+
+    function onRender() {
+        updateInfoLabel();
+        syncCheckboxes();
+    }
+
+    function checkedStates() {
+        return statusCheckboxes.filter((checkbox) => checkbox.checked).map((checkbox) => checkbox.value);
+    }
+
+    function applyStatusFilter() {
+        const allowedLabels = new Set(statusCheckboxes
+            .filter((checkbox) => checkbox.checked)
+            .map((checkbox) => checkbox.dataset.label));
+        // simple-datatables applies column filters after the search, so both combine.
+        // Setting the filter state directly (internal API of 10.3.0) instead of using
+        // the column "filter" option keeps the column sortable and allows several states.
+        dataTable.columns._state.filters[statusColumn] = (label) => allowedLabels.has(String(label).trim());
+        dataTable._currentPage = 1;
+        dataTable.update();
+    }
+
+    function updateUrl() {
+        const states = checkedStates();
+        const url = new URL(window.location.href);
+        if (states.join(',') === defaultStates.join(',')) {
+            url.searchParams.delete(statusParam);
+        } else {
+            url.searchParams.set(statusParam, states.join(','));
+        }
+        window.history.replaceState(null, '', url.toString());
+    }
+
+    // Initial filter: from the URL (e.g. ?status=training,productive), otherwise the default
+    const params = new URLSearchParams(window.location.search);
+    const initialStates = params.has(statusParam) ? params.get(statusParam).split(',') : defaultStates;
+    statusCheckboxes.forEach((checkbox) => {
+        checkbox.checked = initialStates.includes(checkbox.value);
+    });
+
+    dataTable.on('datatable.update', onRender);
+    dataTable.on('datatable.page', onRender);
+    dataTable.on('datatable.multisearch', syncCheckboxes);
+    applyStatusFilter();
+
+    statusCheckboxes.forEach((checkbox) => {
+        checkbox.addEventListener('change', () => {
+            applyStatusFilter();
+            updateUrl();
+        });
+    });
 
     table.addEventListener('change', (event) => {
         const target = event.target;
         if (target.id === 'miquiz-selectall') {
-            selectedIds.clear();
-            if (target.checked) {
-                allIds.forEach((id) => selectedIds.add(id));
-            }
+            // Only (de)select the rows that are currently shown; hidden ones keep their state
+            visibleIds().forEach((id) => {
+                if (target.checked) {
+                    selectedIds.add(id);
+                } else {
+                    selectedIds.delete(id);
+                }
+            });
         } else if (target.matches(checkboxSelector)) {
             if (target.checked) {
                 selectedIds.add(target.value);
