@@ -4,8 +4,6 @@ require '../../config.php';
 require_once "lib.php";
 
 $show_overview = !isset($_GET['id']);
-$context = context_user::instance($USER->id);
-$cansee_overview = has_capability('mod/miquiz:overview', $context);
 
 if (!$show_overview) {
     $id = intval($_GET['id']); // Course ID
@@ -19,6 +17,7 @@ if (!$show_overview) {
     $PAGE->set_url($url);
 
     require_login($course);
+    $cansee_overview = has_capability('mod/miquiz:overview', context_user::instance($USER->id));
 
     //check if user has permissions to administrate course
     $context = context_course::instance($id);
@@ -30,13 +29,17 @@ if (!$show_overview) {
     }
 
     // retrieve all quiz cm's from db
-    $sql = "select cm.id, m.name, cm.instance from {modules} m inner join {course_modules} cm on (cm.module=m.id) where name='miquiz' and cm.course = '$id'";
-    $res = $DB->get_records_sql($sql);
+    $sql = "select cm.id, m.name, cm.instance from {modules} m inner join {course_modules} cm on (cm.module=m.id)
+            where m.name = 'miquiz' and cm.deletioninprogress = 0 and cm.course = :courseid";
+    $res = $DB->get_records_sql($sql, ['courseid' => $id]);
 } else {
     $url = new moodle_url('/mod/miquiz/index.php');
     $PAGE->set_url($url);
 
     $PAGE->set_context(context_system::instance());
+
+    require_login();
+    $cansee_overview = has_capability('mod/miquiz:overview', context_user::instance($USER->id));
 
     //check if user has permissions to see course overviews
     if (!$cansee_overview) {
@@ -46,16 +49,24 @@ if (!$show_overview) {
     }
 
     // retrieve all quiz cm's from db
-    $sql = "select cm.id, m.name, cm.instance from {modules} m inner join {course_modules} cm on (cm.module=m.id) where name='miquiz'";
+    $sql = "select cm.id, m.name, cm.instance from {modules} m inner join {course_modules} cm on (cm.module=m.id)
+            where m.name = 'miquiz' and cm.deletioninprogress = 0";
     $res = $DB->get_records_sql($sql);
 }
 
 // Build basic miquiz objects
 $miquizzes = [];
 foreach ($res as $a_cm_entry) {
-    $a_cm = get_coursemodule_from_id('miquiz', $a_cm_entry->id, 0, false, MUST_EXIST);
+    $a_cm = get_coursemodule_from_id('miquiz', $a_cm_entry->id, 0, false, IGNORE_MISSING);
+    if (!$a_cm) {
+        // Orphaned course module (miquiz instance no longer exists).
+        continue;
+    }
     $miquiz = $DB->get_record('miquiz', array('id'=> $a_cm->instance));
     $a_course = $DB->get_record('course', array('id'=> $a_cm->course));
+    if (!$miquiz || !$a_course) {
+        continue;
+    }
 
     $now = time();
     $currentState = miquiz::getCurrentStateForQuiz($miquiz);
@@ -130,8 +141,8 @@ if (!$show_overview) {
     echo $OUTPUT->heading(get_string('miquiz_index_title_overview', 'miquiz'));
 }
 
-$quiz_table_headings = [['name' => '<i class="icon fa fa-download fa-fw " aria-hidden="true" aria-label=""></i>'],
-                        ['name' => get_string('miquiz_view_coursename', 'miquiz')],
+// The first column (select checkboxes) is rendered by the template itself
+$quiz_table_headings = [['name' => get_string('miquiz_view_coursename', 'miquiz')],
                         ['name' => get_string('miquiz_view_name', 'miquiz')],
                         ['name' => get_string('miquiz_create_assesstimestart', 'miquiz')],
                         ['name' => get_string('miquiz_create_assesstimefinish', 'miquiz')],
@@ -164,27 +175,32 @@ foreach ($miquizzes as $row) {
     );
 }
 
+// Checkboxes to filter the table by status; the template's JavaScript applies them
+$status_filter_options = [];
+foreach (['not_started', 'training', 'productive', 'finished'] as $state) {
+    $status_filter_options[] = [
+        'state' => $state,
+        'label' => get_string('miquiz_status_' . $state, 'miquiz'),
+    ];
+}
+
 echo $PAGE->get_renderer('mod_miquiz')->render_from_template(
     'miquiz/index',
     array(
     'overview_button' => ($cansee_overview && !$show_overview),
     'quiz_table_headings' => $quiz_table_headings,
     'quiz_table_body' => $quiz_table_body,
+    'status_filter_options' => $status_filter_options,
+    'i18n_miquiz_index_filter_status' => get_string('miquiz_index_filter_status', 'miquiz'),
     'i18n_miquiz_index_overview' => get_string('miquiz_index_overview', 'miquiz'),
-    'i18n_miquiz_index_download' => get_string('miquiz_index_download', 'miquiz'))
+    'i18n_miquiz_index_download' => get_string('miquiz_index_download', 'miquiz'),
+    // Labels for the download button once quizzes are selected; the JavaScript inserts the count
+    // and shows them via textContent, so entities (e.g. &uuml;) are decoded here
+    'i18n_miquiz_index_download_one' => html_entity_decode(get_string('miquiz_index_download_one', 'miquiz'), ENT_QUOTES, 'UTF-8'),
+    'i18n_miquiz_index_download_many' => html_entity_decode(get_string('miquiz_index_download_many', 'miquiz', '{count}'), ENT_QUOTES, 'UTF-8'),
+    'i18n_miquiz_index_selectall' => get_string('miquiz_index_selectall', 'miquiz'),
+    // Decode entities (e.g. &auml;), since the string is shown via alert(), not as HTML
+    'i18n_miquiz_index_noquizselected' => html_entity_decode(get_string('miquiz_index_noquizselected', 'miquiz'), ENT_QUOTES, 'UTF-8'),
+    'download_url' => $url->out(false))
 );
-$PAGE->requires->js_amd_inline('$y(document).ready(function() {$y("#datatable").DataTable();});');
-$downloadUrl = $url . ($show_overview ? '?' : '&');
-$downloadjs = 'generateAndFollowDownloadLink = function(){
-    var downloadids = Array();
-    $("input:checkbox[name=add2download]:checked").each(function(){
-        downloadids.push($(this).val());
-    });
-    if(downloadids.length == 0){
-        alert("'.get_string('miquiz_index_noquizselected', 'miquiz').'");
-        return;
-    }
-    window.location = "'. $downloadUrl .'download_categories="+downloadids;
-};';
-$PAGE->requires->js_amd_inline($downloadjs);
 echo $OUTPUT->footer();

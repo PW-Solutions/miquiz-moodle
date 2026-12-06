@@ -113,10 +113,12 @@ function get_question_answeringtime($question_id)
 {
     global $DB;
 
-    $tags = $DB->get_records_sql('SELECT t.rawname FROM {tag} t JOIN {tag_instance} ti on t.id=ti.tagid JOIN {question} q on q.id=ti.itemid WHERE ti.itemtype=\'question\' AND q.id=?', array($question_id));
+    $tags = $DB->get_records_sql('SELECT t.id, t.rawname FROM {tag} t JOIN {tag_instance} ti on t.id=ti.tagid WHERE ti.itemtype=\'question\' AND ti.itemid=?', array($question_id));
+    // Tag format: [tagname]:[seconds], e.g. "Antwortzeit:30" (case-insensitive, whitespace tolerated)
+    $pattern = '/^\s*' . preg_quote(trim(get_config('mod_miquiz', 'questiontimetag')), '/') . '\s*:\s*(\d+)\s*$/iu';
     foreach ($tags as $tag) {
-        if (startsWith($tag->rawname, get_config('mod_miquiz', 'questiontimetag'))) {
-            $timeToAnswer = (int)(trim(str_replace(get_config('mod_miquiz', 'questiontimetag') . ':', "", $tag->rawname)));
+        if (preg_match($pattern, $tag->rawname, $matches)) {
+            $timeToAnswer = (int) $matches[1];
             break;
         }
     }
